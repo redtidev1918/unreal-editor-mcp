@@ -1,6 +1,6 @@
 # 安装与首次预检
 
-从 [下载页](/download.md) 取得源码 ZIP 并解压，或克隆公开仓库。准备 Windows、Python 3.11+、UE 以及和工程匹配的独立插件。MCP 路由工具通过 Python 脚本使用。
+从[下载页](/download.md)解压源码 ZIP，或克隆公开仓库。准备 Windows、Python 3.11+、UE 和与工程兼容的插件。
 
 ```powershell
 python -m venv .venv

@@ -1,25 +1,32 @@
 # Unreal Editor MCP
 
-为 Unreal Editor 查找匹配工程和引擎的 MCP 提供方。先核对工程、Editor 进程及监听端口，再按所需能力连接。
+发现 Unreal Editor、选择 MCP 提供方，并连接到目标工程。
 
-**公开预览版 · Windows x64 · Python 3.11+ · MIT**
+[文档](https://redtidev1918.github.io/unreal-editor-mcp/) · [下载](https://github.com/redtidev1918/unreal-editor-mcp/releases) · [English](https://github.com/redtidev1918/unreal-editor-mcp/blob/main/README.en.md)
 
-[文档](https://redtidev1918.github.io/unreal-editor-mcp/) · [安装与首次预检](https://redtidev1918.github.io/unreal-editor-mcp/QUICKSTART.html) · [GitHub Releases](https://github.com/redtidev1918/unreal-editor-mcp/releases) · [English](https://github.com/redtidev1918/unreal-editor-mcp/blob/main/README.en.md)
+## 安装
 
-## 首次连接
-
-解压 Release 源码 ZIP，准备已有 UE 工程和匹配的插件。替换示例工程文件名。
+解压源码 ZIP 后，在源码目录中安装依赖。准备 UE 工程及兼容的编辑器插件。
 
 ```powershell
 python -m venv .venv
 $py = '.\.venv\Scripts\python.exe'
 & $py -m pip install -r requirements.txt
+```
+
+## 使用
+
+```powershell
 & $py scripts/discover.py --project .\MyGame.uproject
 & $py scripts/connect.py --project .\MyGame.uproject --capability editor --dry-run --no-register --json
 ```
 
-[提供方兼容性](https://redtidev1918.github.io/unreal-editor-mcp/Reference/PROVIDERS.html)按精确引擎版本说明证据范围。[连接原理](https://redtidev1918.github.io/unreal-editor-mcp/Architecture/CONNECTION.html)解释为什么端点握手与工程身份需要分别验证。对于运行原生测试、读取报告或管理工程占用，请使用 [UEAgentDevKit](https://redtidev1918.github.io/UEAgentDevKit/)。
+将工程路径换成实际值。预检显示连接计划，也会指出哪个步骤需要先处理。[连接指南](https://redtidev1918.github.io/unreal-editor-mcp/QUICKSTART.html)
 
-公开预览版的只读发现实测覆盖一台 Windows x64 工作站上的 UE 5.8.4。独立 UE 工作站和提供方写入仍待验收。插件和引擎需另行安装。
+## 兼容性
 
-[Agent 指南](https://redtidev1918.github.io/unreal-editor-mcp/Agent/GETTING_STARTED.html) · [MIT](https://github.com/redtidev1918/unreal-editor-mcp/blob/main/LICENSE) · [第三方声明](https://github.com/redtidev1918/unreal-editor-mcp/blob/main/THIRD_PARTY.md)
+**Windows x64 · Python 3.11+ · MIT**
+
+公开预览版已在单台工作站验证 UE 5.8.4 的本地只读工具发现。各插件支持的能力见[提供方矩阵](https://redtidev1918.github.io/unreal-editor-mcp/Reference/PROVIDERS.html)。
+
+需要运行原生测试或检查工程占用时，使用 [UEAgentDevKit](https://github.com/redtidev1918/UEAgentDevKit)。[MIT 许可证](https://github.com/redtidev1918/unreal-editor-mcp/blob/main/LICENSE)

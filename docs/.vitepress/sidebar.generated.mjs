@@ -3,7 +3,7 @@
 export default {
   "/": [
     {
-      "text": "学习教程",
+      "text": "快速开始",
       "items": [
         {
           "text": "安装与首次预检",
@@ -16,7 +16,7 @@ export default {
       ]
     },
     {
-      "text": "操作指南",
+      "text": "使用指南",
       "items": [
         {
           "text": "工程发现与端点探测",
@@ -29,59 +29,50 @@ export default {
       ]
     },
     {
-      "text": "技术参考",
+      "text": "CLI 与原理",
       "items": [
         {
-          "text": "CLI 与输出",
+          "text": "命令与输出",
           "link": "/Reference/CLI"
-        },
-        {
-          "text": "连接原理与源码导读",
-          "link": "/Architecture/CONNECTION"
         },
         {
           "text": "提供方兼容性",
           "link": "/Reference/PROVIDERS"
+        },
+        {
+          "text": "连接原理与源码导读",
+          "link": "/Architecture/CONNECTION"
         }
       ]
     },
     {
-      "text": "Agent 与维护",
+      "text": "下载与贡献",
       "items": [
         {
-          "text": "Agent 安全与验收",
+          "text": "Agent 指南与安全",
           "link": "/Agent/GETTING_STARTED"
+        },
+        {
+          "text": "下载",
+          "link": "/download"
         },
         {
           "text": "参与贡献",
           "link": "/CONTRIBUTING"
         }
       ]
-    },
-    {
-      "text": "项目",
-      "items": [
-        {
-          "text": "下载",
-          "link": "/download"
-        },
-        {
-          "text": "GitHub",
-          "link": "https://github.com/redtidev1918/unreal-editor-mcp"
-        }
-      ]
     }
   ],
   "/en/": [
     {
-      "text": "Tutorials",
+      "text": "Getting started",
       "items": [
         {
           "text": "Installation and first preflight",
           "link": "/en/QUICKSTART"
         },
         {
-          "text": "Blueprint connection tutorial",
+          "text": "Connect to a Blueprint provider",
           "link": "/en/Tutorials/BLUEPRINT"
         }
       ]
@@ -94,51 +85,42 @@ export default {
           "link": "/en/Guides/DISCOVERY"
         },
         {
-          "text": "Client configuration and plugin activation",
+          "text": "Configure clients and plugins",
           "link": "/en/Guides/CLIENTS"
         }
       ]
     },
     {
-      "text": "Reference",
+      "text": "CLI and internals",
       "items": [
         {
-          "text": "CLI and output",
+          "text": "Commands and results",
           "link": "/en/Reference/CLI"
-        },
-        {
-          "text": "Connection pipeline and source guide",
-          "link": "/en/Architecture/CONNECTION"
         },
         {
           "text": "Provider compatibility",
           "link": "/en/Reference/PROVIDERS"
-        }
-      ]
-    },
-    {
-      "text": "Agent and maintenance",
-      "items": [
-        {
-          "text": "Agent safety and verification",
-          "link": "/en/Agent/GETTING_STARTED"
         },
         {
-          "text": "Contributing",
-          "link": "/en/CONTRIBUTING"
+          "text": "How connection works",
+          "link": "/en/Architecture/CONNECTION"
         }
       ]
     },
     {
-      "text": "Project",
+      "text": "Downloads and contributing",
       "items": [
+        {
+          "text": "Agent guide and safety",
+          "link": "/en/Agent/GETTING_STARTED"
+        },
         {
           "text": "Downloads",
           "link": "/en/download"
         },
         {
-          "text": "GitHub",
-          "link": "https://github.com/redtidev1918/unreal-editor-mcp"
+          "text": "Contributing",
+          "link": "/en/CONTRIBUTING"
         }
       ]
     }

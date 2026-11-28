@@ -1,6 +1,6 @@
 # Installation and first preflight
 
-Download and unzip the [source ZIP](/en/download.md) or clone the public repository. Use Windows, Python 3.11+, Unreal Engine and a compatible, separately installed plugin. Run the tools as Python scripts.
+Unzip the [source release](/en/download.md) or clone the repository. You need Windows, Python 3.11+, Unreal Engine, and a plugin that supports your project.
 
 ```powershell
 python -m venv .venv

@@ -1,20 +1,17 @@
-- Tutorials
+- Getting started
   - [Installation and first preflight](/en/QUICKSTART.md)
-  - [Blueprint connection tutorial](/en/Tutorials/BLUEPRINT.md)
+  - [Connect to a Blueprint provider](/en/Tutorials/BLUEPRINT.md)
 
 - Guides
   - [Discover projects and probe endpoints](/en/Guides/DISCOVERY.md)
-  - [Client configuration and plugin activation](/en/Guides/CLIENTS.md)
+  - [Configure clients and plugins](/en/Guides/CLIENTS.md)
 
-- Reference
-  - [CLI and output](/en/Reference/CLI.md)
-  - [Connection pipeline and source guide](/en/Architecture/CONNECTION.md)
+- CLI and internals
+  - [Commands and results](/en/Reference/CLI.md)
   - [Provider compatibility](/en/Reference/PROVIDERS.md)
+  - [How connection works](/en/Architecture/CONNECTION.md)
 
-- Agent and maintenance
-  - [Agent safety and verification](/en/Agent/GETTING_STARTED.md)
-  - [Contributing](/en/CONTRIBUTING.md)
-
-- Project
+- Downloads and contributing
+  - [Agent guide and safety](/en/Agent/GETTING_STARTED.md)
   - [Downloads](/en/download.md)
-  - [GitHub](https://github.com/redtidev1918/unreal-editor-mcp)
+  - [Contributing](/en/CONTRIBUTING.md)

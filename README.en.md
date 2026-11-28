@@ -1,25 +1,32 @@
 # Unreal Editor MCP
 
-Find an MCP provider for your Unreal project and engine. Confirm the project, editor process and listener, then connect for the capability you need.
+Find the Unreal Editor, choose an MCP provider, and connect to the project you want.
 
-**Public Preview · Windows x64 · Python 3.11+ · MIT**
+[Docs](https://redtidev1918.github.io/unreal-editor-mcp/en/) · [Downloads](https://github.com/redtidev1918/unreal-editor-mcp/releases) · [简体中文](README.md)
 
-[Docs](https://redtidev1918.github.io/unreal-editor-mcp/en/) · [Installation and first preflight](https://redtidev1918.github.io/unreal-editor-mcp/en/QUICKSTART.html) · [GitHub Releases](https://github.com/redtidev1918/unreal-editor-mcp/releases) · [简体中文](README.md)
+## Install
 
-## First connection
-
-Extract the GitHub Release source ZIP and prepare an existing UE project and compatible plugin. Replace the example project filename.
+Unzip the source release and install the dependencies from its directory. Have an Unreal project and a compatible editor plugin ready.
 
 ```powershell
 python -m venv .venv
 $py = '.\.venv\Scripts\python.exe'
 & $py -m pip install -r requirements.txt
+```
+
+## Usage
+
+```powershell
 & $py scripts/discover.py --project .\MyGame.uproject
 & $py scripts/connect.py --project .\MyGame.uproject --capability editor --dry-run --no-register --json
 ```
 
-[Provider compatibility](https://redtidev1918.github.io/unreal-editor-mcp/en/Reference/PROVIDERS.html) explains the evidence for each exact engine version. The [connection pipeline](https://redtidev1918.github.io/unreal-editor-mcp/en/Architecture/CONNECTION.html) explains why endpoint handshake and project identity need separate checks. For native tests, report validation and project storage, use [UEAgentDevKit](https://redtidev1918.github.io/UEAgentDevKit/en/).
+Use your actual project path. The dry run shows the connection plan and the first step that needs attention. [Connection guide](https://redtidev1918.github.io/unreal-editor-mcp/en/QUICKSTART.html)
 
-Read-only discovery for this preview was verified on one Windows x64 workstation with UE 5.8.4. Independent UE workstations and provider writes still need validation. Install the engine and provider separately.
+## Compatibility
 
-[Agent guide](https://redtidev1918.github.io/unreal-editor-mcp/en/Agent/GETTING_STARTED.html) · [MIT](LICENSE) · [Third-party notices](THIRD_PARTY.md)
+**Windows x64 · Python 3.11+ · MIT**
+
+Local, read-only tool discovery in this public preview was tested on one workstation running UE 5.8.4. See the [provider matrix](https://redtidev1918.github.io/unreal-editor-mcp/en/Reference/PROVIDERS.html) for plugin capabilities.
+
+For native tests or project storage audits, use [UEAgentDevKit](https://github.com/redtidev1918/UEAgentDevKit). [MIT license](LICENSE)
