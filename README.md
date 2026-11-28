@@ -1,28 +1,25 @@
 # Unreal Editor MCP
 
-A Windows connection and capability router for already installed Unreal Editor MCP providers. It discovers the selected project, checks the engine and editor process, and probes provider tools through the MCP SDK. Provider-specific write operations depend on the installed plugin.
+为 Unreal Editor 查找匹配工程和引擎的 MCP 提供方。先核对工程、Editor 进程及监听端口，再按所需能力连接。
 
-Use Python 3.11 or newer and an independently installed Unreal Engine and provider.
+**公开预览版 · Windows x64 · Python 3.11+ · MIT**
+
+[文档](https://redtidev1918.github.io/unreal-editor-mcp/) · [安装与首次预检](https://redtidev1918.github.io/unreal-editor-mcp/QUICKSTART.html) · [GitHub Releases](https://github.com/redtidev1918/unreal-editor-mcp/releases) · [English](README.en.md)
+
+## 首次连接
+
+解压 Release 源码 ZIP，准备已有 UE 工程和匹配的插件。替换示例工程文件名。
 
 ```powershell
 python -m venv .venv
-$python = '.\.venv\Scripts\python.exe'
-& $python -m pip install -r requirements.txt
-& $python scripts/discover.py --project 'C:\path\to\YourGame.uproject'
-& $python scripts/connect.py --project 'C:\path\to\YourGame.uproject' --capability editor --dry-run --no-register --json
+$py = '.\.venv\Scripts\python.exe'
+& $py -m pip install -r requirements.txt
+& $py scripts/discover.py --project .\MyGame.uproject
+& $py scripts/connect.py --project .\MyGame.uproject --capability editor --dry-run --no-register --json
 ```
 
-Start with the read-only check. Use an explicit provider if the discovered services are ambiguous. A successful connection requires the expected project, listener and MCP tools. Provider registration and enabling plugins are separate operations. Review them before changing a project or client configuration.
+[提供方兼容性](https://redtidev1918.github.io/unreal-editor-mcp/Reference/PROVIDERS.html)按精确引擎版本说明证据范围。[连接原理](https://redtidev1918.github.io/unreal-editor-mcp/Architecture/CONNECTION.html)解释为什么端点握手与工程身份需要分别验证。对于运行原生测试、读取报告或管理工程占用，请使用 [UEAgentDevKit](https://redtidev1918.github.io/UEAgentDevKit/)。
 
-For direct diagnosis of a known provider, run `python scripts/probe.py --help`. For an authenticated provider, use its supported token-file source and keep that file local. The published source includes connection scripts only. No Unreal Engine, provider plugin, commercial asset, token or workstation evidence is bundled.
+公开预览版的只读发现实测覆盖一台 Windows x64 工作站上的 UE 5.8.4。独立 UE 工作站和提供方写入仍待验收。插件和引擎需另行安装。
 
-[中文说明](README.zh-CN.md) · [Third-party notices](THIRD_PARTY.md)
-
-## Public Preview support matrix
-
-| Environment | Verified scope |
-| --- | --- |
-| One Windows x64 workstation, UE 5.8.4, Python 3.14.7 | Read-only loopback tool discovery against an installed provider |
-| Hosted Windows CI, Python 3.11, without Unreal Engine | Python checks and Source ZIP checks |
-
-Provider-specific write operations, other engine versions, and independent UE workstations have not been validated.
+[Agent 指南](https://redtidev1918.github.io/unreal-editor-mcp/Agent/GETTING_STARTED.html) · [MIT](LICENSE) · [第三方声明](THIRD_PARTY.md)

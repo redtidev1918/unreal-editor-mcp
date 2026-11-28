@@ -1,0 +1,8 @@
+{
+  "displayName": "Unreal Editor MCP",
+  "previewFiles": {
+    "zh": ".github/scripts/download-zh.md",
+    "en": ".github/scripts/download-en.md"
+  },
+  "trackPrerelease": true
+}

@@ -3,6 +3,15 @@ name: Release
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - 'README*.md'
+      - 'docs/**'
+      - '.docsite.json'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/scripts/**'
+      - '.github/workflows/docs*.yml'
+      - '.github/workflows/update-download-page.yml'
   workflow_dispatch:
     inputs:
       version: {description: "Existing version, or explicit dry-run version", type: string}

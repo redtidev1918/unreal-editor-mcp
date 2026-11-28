@@ -36,6 +36,17 @@
     "prerelease": true,
     "notes": {
       "language": "en"
-    }
+    },
+    "postRelease": [
+      {
+        "id": "refresh-download-page",
+        "type": "github-workflow",
+        "workflow": "update-download-page.yml",
+        "required": true,
+        "inputs": {
+          "tag": "{{tag}}"
+        }
+      }
+    ]
   }
 }

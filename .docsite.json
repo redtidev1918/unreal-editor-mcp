@@ -1,0 +1,11 @@
+{
+  "repo": "redtidev1918/unreal-editor-mcp",
+  "name": "unreal-editor-mcp",
+  "emoji": "📘",
+  "description": "Unreal Editor MCP discovery and capability routing",
+  "branch": "main",
+  "engine": "vitepress",
+  "engineVersion": "1.6.4",
+  "version": 2,
+  "themeKey": "unreal-editor-mcp-theme"
+}

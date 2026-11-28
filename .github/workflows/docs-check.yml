@@ -1,0 +1,46 @@
+name: Check documentation
+
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/**'
+      - '.docsite.json'
+      - 'package*.json'
+      - '.github/scripts/**'
+      - '.github/workflows/docs-check.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: redtidev1918/docsite
+          ref: 9d4fcb64e5c15d8a7f24a1bcdaa73e779f1d1d98
+          path: .docsite-tool
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Validate navigation
+        run: python .docsite-tool/docsite.py navcheck .
+      - name: Compare Chinese and English page paths
+        shell: bash
+        run: |
+          diff -u <(cd docs && find . -path ./en -prune -o -name '*.md' -print | sort) \
+            <(cd docs/en && find . -name '*.md' -print | sort)
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: python .docsite-tool/docsite.py build
