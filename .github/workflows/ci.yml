@@ -17,5 +17,5 @@ jobs:
       - run: python -m pytest -q
       - name: Validate release artifacts without publishing
         env:
-          RELEASE_VERSION: '0.1.0-rc.1'
+          RELEASE_VERSION: '0.1.0'
         run: python scripts/build-release
