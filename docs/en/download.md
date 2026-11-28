@@ -12,6 +12,8 @@ GitHub Actions generates this page from release assets. If the page has not been
 
 [Release notes and checksums](https://github.com/redtidev1918/unreal-editor-mcp/releases/tag/v0.1.0)
 
+**Public Preview.** Check the [validation scope](/en/Reference/PROVIDERS.md) before installing.
+
 Compare the source ZIP’s `Get-FileHash -Algorithm SHA256 <file>` output with `SHA256SUMS` from the same release. Unzip and follow [installation](/en/QUICKSTART.md) for dependencies and a separately installed provider.
 
 | Platform | File | Size | Download |
