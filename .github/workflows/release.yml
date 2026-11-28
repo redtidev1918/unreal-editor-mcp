@@ -26,7 +26,7 @@ jobs:
   release:
     if: >-
       (inputs.dry_run == true ||
-       (github.repository_visibility == 'public' && github.ref == 'refs/heads/main' && vars.RELEASEGRAPH_PUBLISH_ENABLED == 'true'))
+       (github.event.repository.visibility == 'public' && github.ref == 'refs/heads/main' && vars.RELEASEGRAPH_PUBLISH_ENABLED == 'true'))
     uses: redtidev1918/releasegraph/.github/workflows/reusable-release.yml@5936e83b80044e4ce8d644b68b0388e201a99e39
     with:
       version: ${{ inputs.version || '' }}
