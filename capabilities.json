@@ -1,0 +1,537 @@
+{
+  "schemaVersion": 1,
+  "updated": "2026-11-26",
+  "notes": [
+    "只记录本机真实证据；status 取值为 statusVocabulary 中的值。",
+    "tested 列出实际跑过的引擎版本与 CL；其他版本不得继承这些结论。",
+    "transport.auth 只描述取自哪里，token 本身绝不写入本文件或日志。"
+  ],
+  "statusVocabulary": [
+    "documented",
+    "discovered",
+    "attempted",
+    "partial",
+    "passed",
+    "failed",
+    "blocked",
+    "not-applicable",
+    "not-tested"
+  ],
+  "capabilities": [
+    "editor",
+    "blueprint",
+    "animgraph",
+    "animation-assets",
+    "control-rig",
+    "umg",
+    "material",
+    "data-table",
+    "data-asset",
+    "level",
+    "pie",
+    "runtime-pose",
+    "build",
+    "packaging"
+  ],
+  "providers": [
+    {
+      "id": "pinwright",
+      "title": "PinWright",
+      "pluginNames": ["PinWright"],
+      "source": "https://github.com/PinWright/pinwright-ue",
+      "license": "MIT",
+      "declaredEngineRange": "5.4.0 (uplugin EngineVersion；仅验证 5.4.x)",
+      "tested": [
+        {
+          "engine": "5.4.4",
+          "changelist": 35576357,
+          "pluginVersion": "1.0.0",
+          "fixture": "isolated UE 5.4 project",
+          "date": "2026-11-26"
+        }
+      ],
+      "transport": {
+        "type": "streamable-http",
+        "url": "http://127.0.0.1:<dynamic-port>/mcp",
+        "host": "127.0.0.1",
+        "portSource": {
+          "kind": "gateway-file",
+          "file": "<project>/Saved/PinWright/gateway-port",
+          "note": "端口动态，每次启动重读；不得硬编码 22380"
+        },
+        "auth": {
+          "scheme": "bearer",
+          "tokenSource": {
+            "kind": "file",
+            "file": "<project>/Saved/PinWright/gateway-token"
+          }
+        }
+      },
+      "discovery": {
+        "kind": "process+loopback-listener+gateway-file",
+        "script": "scripts/discover.py",
+        "fields": ["provider_hint", "derived_from_gateway_file", "stale_gateway_file", "auth.token_file"]
+      },
+      "autoEnable": {
+        "supported": true,
+        "script": "scripts/enable_plugins.py",
+        "plugin": "PinWright",
+        "requires": ["Win64 预编译 Editor 模块", "工程 Plugins/PinWright 存在"]
+      },
+      "launch": {
+        "editor": "UnrealEditor.exe <uproject> -log",
+        "readyWhen": "gateway-port 文件存在且监听进程 PID 与目标编辑器一致"
+      },
+      "tools": {
+        "shape": "single dynamic tool call(method, args)",
+        "driver": "scripts/pinwright_calls.py",
+        "schemaSource": "<project>/Saved/PinWright/wiki/"
+      },
+      "capabilities": {
+        "editor": "passed",
+        "blueprint": "passed",
+        "animgraph": "passed",
+        "animation-assets": "partial",
+        "control-rig": "attempted",
+        "umg": "passed",
+        "material": "not-tested",
+        "data-table": "passed",
+        "data-asset": "blocked",
+        "level": "passed",
+        "pie": "passed",
+        "runtime-pose": "not-tested",
+        "build": "not-applicable",
+        "packaging": "not-tested"
+      },
+      "limitations": [
+        "无 DataAsset 创建 RPC（1398 页 wiki 中不存在）",
+        "CRIR 只能读，图编辑/求值未验证",
+        "BlendSpace 权重采样、Layered Blend 权重、Additive、IK、Socket 未验证",
+        "PIE 只验证了蓝图事件执行，未做动画骨骼姿势采样",
+        "build=not-applicable：预编译 Editor 插件，非源码 C++ 插件"
+      ],
+
+      "fallback": {"for": ["blueprint"], "provider": "blueprintmcp", "reason": "既有兼容桥与只读查询"}
+    },
+    {
+      "id": "blueprintmcp",
+      "title": "BlueprintMCP (Hal-cell)",
+      "pluginNames": ["BlueprintMCP"],
+      "source": "https://github.com/Hal-cell/unreal-blueprint-mcp",
+      "license": "见上游",
+      "declaredEngineRange": "5.4 (固定提交，源码编译)",
+      "tested": [
+        {
+          "engine": "5.4.4",
+          "changelist": 35576357,
+          "pluginVersion": "commit 84ed184e8db3116e167dc6c3d2b1e9a1a52ddcd9",
+          "fixture": "UE 5.4 project with BlueprintMCP",
+          "date": "2026-11-13"
+        }
+      ],
+      "transport": {
+        "type": "stdio+loopback-tcp",
+        "url": "stdio 前端 -> TCP 55558 后端",
+        "auth": {"scheme": "none"}
+      },
+      "discovery": {
+        "kind": "bridge-startup-log+port",
+        "script": "scripts/run_bridge.py"
+      },
+      "autoEnable": {
+        "supported": true,
+        "script": "scripts/enable_plugins.py",
+        "plugin": "BlueprintMCP",
+        "requires": ["工程 Plugins 含 BlueprintMCP.uplugin", "用 5.4 Build.bat 编译 Editor target"]
+      },
+      "launch": {"editor": "UnrealEditor.exe <uproject>", "readyWhen": "桥 ping 返回 ok"},
+      "tools": {"shape": "K2 蓝图操作工具集", "driver": "scripts/probe.py"},
+      "capabilities": {
+        "editor": "partial",
+        "blueprint": "partial",
+        "animgraph": "not-tested",
+        "animation-assets": "not-tested",
+        "control-rig": "not-tested",
+        "umg": "not-tested",
+        "material": "not-tested",
+        "data-table": "not-tested",
+        "data-asset": "not-tested",
+        "level": "not-tested",
+        "pie": "not-tested",
+        "runtime-pose": "not-tested",
+        "build": "not-tested",
+        "packaging": "not-tested"
+      },
+      "limitations": ["实测为只读/查询级 K2 能力", "需源码编译，升级引擎要重编"],
+
+      "fallback": {"for": ["editor"], "provider": "pinwright", "reason": "5.4 已验证主编辑器 MCP"}
+    },
+    {
+      "id": "monolith",
+      "title": "Monolith",
+      "pluginNames": ["Monolith"],
+      "source": "见 plugin 描述（Fab 商业插件）",
+      "license": "商业",
+      "declaredEngineRange": "5.8 (uplugin 未标注 EngineVersion)",
+      "tested": [
+        {
+          "engine": "5.8.4",
+          "changelist": 58902052,
+          "pluginVersion": "0.25.0",
+          "project": "隔离探针工程 /Game/MCP_Probe/Monolith/",
+          "date": "2026-11-26"
+        }
+      ],
+      "transport": {
+        "type": "streamable-http",
+        "url": "http://127.0.0.1:9316/mcp",
+        "host": "127.0.0.1",
+        "portSource": {
+          "kind": "editor-log-port",
+          "pattern": "LogMonolith: Monolith MCP server listening on port <port>"
+        },
+        "auth": {"scheme": "none"}
+      },
+      "discovery": {"kind": "process+listener+port-log", "script": "scripts/discover.py"},
+      "autoEnable": {
+        "supported": true,
+        "script": "scripts/enable_plugins.py",
+        "plugin": "Monolith",
+        "requires": ["工程 Plugins/Monolith 存在（商业插件，不得代购）"]
+      },
+      "launch": {"editor": "UnrealEditor.exe <uproject> -log", "readyWhen": "日志出现监听端口且 PID 归属目标编辑器"},
+      "tools": {"shape": "1359 actions，含 225 animation_query", "driver": "scripts/probe.py"},
+      "capabilities": {
+        "editor": "passed",
+        "blueprint": "not-tested",
+        "animgraph": "passed",
+        "animation-assets": "passed",
+        "control-rig": "not-tested",
+        "umg": "not-tested",
+        "material": "not-tested",
+        "data-table": "not-tested",
+        "data-asset": "not-tested",
+        "level": "not-tested",
+        "pie": "passed",
+        "runtime-pose": "passed",
+        "build": "not-tested",
+        "packaging": "not-tested"
+      },
+      "limitations": ["商业插件，仅 5.8.4 实测", "不移植到 5.4"],
+
+      "fallback": {"for": ["animgraph"], "provider": "epic-mcp", "reason": "官方 MCP 仅创建 AnimBP，不可写节点"}
+    },
+    {
+      "id": "nwiro",
+      "title": "Nwiro Integration Kit",
+      "pluginNames": ["NwiroIntegrationKit"],
+      "source": "Fab（引擎级 Marketplace 安装）",
+      "license": "商业",
+      "declaredEngineRange": "5.8.0 (uplugin EngineVersion)",
+      "tested": [
+        {
+          "engine": "5.8.4",
+          "changelist": 58902052,
+          "pluginVersion": "1.0.16",
+          "project": "隔离探针 /Game/MCP_Probe/nwiro_20261126",
+          "date": "2026-11-26"
+        }
+      ],
+      "transport": {
+        "type": "streamable-http",
+        "url": "http://127.0.0.1:5353/mcp",
+        "host": "127.0.0.1",
+        "portSource": {
+          "kind": "editor-log-port",
+          "pattern": "Nwiro Integration Kit: MCP server started on port <port>"
+        },
+        "auth": {"scheme": "none"}
+      },
+      "discovery": {"kind": "process+listener+port-log", "script": "scripts/discover.py"},
+      "autoEnable": {
+        "supported": true,
+        "script": "scripts/enable_plugins.py",
+        "plugin": "NwiroIntegrationKit",
+        "requires": ["引擎级 Marketplace 安装", "工程或引擎显式启用"]
+      },
+      "launch": {"editor": "UnrealEditor.exe <uproject> -log", "readyWhen": "端口日志且 PID 归属正确"},
+      "tools": {"shape": "227 tools", "driver": "scripts/probe.py"},
+      "capabilities": {
+        "editor": "passed",
+        "blueprint": "passed",
+        "animgraph": "failed",
+        "animation-assets": "passed",
+        "control-rig": "partial",
+        "umg": "not-tested",
+        "material": "passed",
+        "data-table": "not-tested",
+        "data-asset": "not-tested",
+        "level": "not-tested",
+        "pie": "passed",
+        "runtime-pose": "not-tested",
+        "build": "not-tested",
+        "packaging": "not-tested"
+      },
+      "limitations": [
+        "A03–A06 AnimGraph 写入未过，A04 提示转 Python",
+        "control-rig 仅 IK Rig 管理层，图编辑未验证"
+      ],
+
+      "fallback": {"for": ["animgraph"], "provider": "monolith", "reason": "AnimGraph 写入只有 Monolith 通过"}
+    },
+    {
+      "id": "epic-mcp",
+      "title": "Epic 官方 MCP (ModelContextProtocol)",
+      "pluginNames": ["ModelContextProtocol"],
+      "source": "UE 5.8 Engine/Plugins/Experimental/ModelContextProtocol",
+      "license": "Epic EULA",
+      "declaredEngineRange": "5.8 (引擎内置实验插件)",
+      "tested": [
+        {
+          "engine": "5.8.4",
+          "changelist": 58902052,
+          "pluginVersion": "1.0 (实验)",
+          "project": "隔离探针",
+          "date": "2026-11-26"
+        }
+      ],
+      "transport": {
+        "type": "streamable-http",
+        "url": "http://127.0.0.1:8000/mcp",
+        "host": "127.0.0.1",
+        "portSource": {
+          "kind": "editor-log-port",
+          "pattern": "LogModelContextProtocol: Starting MCP server on port <port>"
+        },
+        "auth": {"scheme": "none"}
+      },
+      "discovery": {"kind": "process+listener+port-log", "script": "scripts/discover.py"},
+      "autoEnable": {
+        "supported": true,
+        "script": "scripts/enable_plugins.py",
+        "plugin": "ModelContextProtocol",
+        "requires": ["引擎级实验插件", "启动参数 -ModelContextProtocolStartServer"]
+      },
+      "launch": {
+        "editor": "UnrealEditor.exe <uproject> -ModelContextProtocolStartServer",
+        "readyWhen": "端口日志且 PID 归属正确"
+      },
+      "tools": {"shape": "3 个 meta-tool / 36 toolsets", "driver": "scripts/probe.py"},
+      "capabilities": {
+        "editor": "passed",
+        "blueprint": "not-tested",
+        "animgraph": "partial",
+        "animation-assets": "not-tested",
+        "control-rig": "not-tested",
+        "umg": "not-tested",
+        "material": "not-tested",
+        "data-table": "not-tested",
+        "data-asset": "not-tested",
+        "level": "not-tested",
+        "pie": "not-tested",
+        "runtime-pose": "not-tested",
+        "build": "not-tested",
+        "packaging": "not-tested"
+      },
+      "limitations": ["只能创建 AnimBP（支持自定义父类）与读取节点，不能写 AnimGraph 节点"],
+
+      "fallback": {"for": ["animgraph"], "provider": "monolith", "reason": "节点级写入需要 Monolith"}
+    },
+    {
+      "id": "generalblueprint",
+      "title": "GeneralBlueprintMCP",
+      "pluginNames": ["GeneralBlueprintMCP", "GeneralBlueprint"],
+      "source": "本地插件包 / 下游工程 Plugins",
+      "license": "见上游",
+      "declaredEngineRange": "5.8/5.9 (FriendlyName 标注)",
+      "tested": [
+        {
+          "engine": "5.8.4",
+          "changelist": 58902052,
+          "pluginVersion": "1.2.0-beta.1",
+          "project": "隔离探针（经 Epic 官方端点）",
+          "date": "2026-11-26"
+        }
+      ],
+      "transport": {
+        "type": "streamable-http",
+        "url": "复用 http://127.0.0.1:8000/mcp",
+        "auth": {"scheme": "none"}
+      },
+      "discovery": {"kind": "provider toolset registered on epic-mcp endpoint", "script": "scripts/probe.py"},
+      "autoEnable": {
+        "supported": true,
+        "script": "scripts/enable_plugins.py",
+        "plugin": "GeneralBlueprintMCP",
+        "requires": ["工程 Plugins 含 GeneralBlueprint/GeneralBlueprintMCP"]
+      },
+      "launch": {"editor": "同 epic-mcp", "readyWhen": "tools/list 中出现 GeneralBlueprint 工具集"},
+      "tools": {"shape": "AnimLang 导出/导入工具", "driver": "scripts/probe.py"},
+      "capabilities": {
+        "editor": "not-tested",
+        "blueprint": "not-tested",
+        "animgraph": "partial",
+        "animation-assets": "partial",
+        "control-rig": "not-tested",
+        "umg": "not-tested",
+        "material": "not-tested",
+        "data-table": "not-tested",
+        "data-asset": "not-tested",
+        "level": "not-tested",
+        "pie": "not-tested",
+        "runtime-pose": "not-tested",
+        "build": "not-tested",
+        "packaging": "not-tested"
+      },
+      "limitations": [
+        "导出偶发静默空段",
+        "导入受阻：Control Rig GetTransform.bInitial / Failed to build animation graph"
+      ],
+
+      "fallback": {"for": ["animgraph"], "provider": "monolith", "reason": "结构导出可做审计，写入不可依赖"}
+    },
+    {
+      "id": "umgmcp",
+      "title": "UmgMcp (UnrealMotionGraphicsMCP)",
+      "pluginNames": ["UmgMcp", "UnrealMotionGraphicsMCP"],
+      "source": "https://github.com/wiyunq/UnrealMotionGraphicsMCP",
+      "license": "见上游",
+      "declaredEngineRange": "5.8.0 (uplugin EngineVersion)",
+      "tested": [
+        {
+          "engine": "5.8.4",
+          "changelist": 58902052,
+          "pluginVersion": "1.0.12",
+          "project": "UMGMCP58Test 隔离工程",
+          "date": "2026-11-26"
+        }
+      ],
+      "transport": {
+        "type": "stdio",
+        "url": "stdio 桥 + 实例发现",
+        "auth": {"scheme": "none"},
+        "instanceRecords": "%LOCALAPPDATA%/UmgMcp/instances"
+      },
+      "discovery": {"kind": "instance-record+connect工具", "script": "scripts/probe.py"},
+      "autoEnable": {
+        "supported": true,
+        "script": "scripts/enable_plugins.py",
+        "plugin": "UmgMcp",
+        "requires": ["引擎级或工程级 UmgMcp 1.0.12 安装包（DLL/Python/prompts 同版本）"]
+      },
+      "launch": {"editor": "UnrealEditor.exe <uproject> -log", "readyWhen": "实例记录出现目标工程 PID"},
+      "tools": {"shape": "50 tools", "driver": "scripts/probe.py"},
+      "capabilities": {
+        "editor": "partial",
+        "blueprint": "not-tested",
+        "animgraph": "not-applicable",
+        "animation-assets": "not-applicable",
+        "control-rig": "not-tested",
+        "umg": "passed",
+        "material": "not-tested",
+        "data-table": "not-tested",
+        "data-asset": "not-tested",
+        "level": "not-tested",
+        "pie": "not-tested",
+        "runtime-pose": "not-tested",
+        "build": "not-tested",
+        "packaging": "not-tested"
+      },
+      "limitations": ["专注 UMG，不做 AnimGraph", "stdio 宿主需工作目录或启动器切换"],
+
+      "fallback": {"for": ["umg"], "provider": "pinwright", "reason": "5.4 侧 UMG 已用 PinWright 验证"}
+    }
+  ],
+  "routes": [
+    {
+      "engine": "5.4",
+      "capability": "editor",
+      "providers": ["pinwright", "blueprintmcp"],
+      "reason": "PinWright 5.4.4 全链路实测通过；BlueprintMCP 作为兼容/只读备用"
+    },
+    {
+      "engine": "5.4",
+      "capability": "blueprint",
+      "providers": ["pinwright", "blueprintmcp"],
+      "reason": "BPIR 编辑+编译+保存+重启读回+PIE 执行已通过"
+    },
+    {
+      "engine": "5.4",
+      "capability": "umg",
+      "providers": ["pinwright"],
+      "reason": "控件树、属性、OnClicked 绑定、编译保存均通过；PIE 点击未测"
+    },
+    {
+      "engine": "5.4",
+      "capability": "animgraph",
+      "providers": ["pinwright"],
+      "reason": "节点/引脚/连线/状态机/AGIR 往返已通过；BlendSpace/Additive/IK 未测"
+    },
+    {
+      "engine": "5.4",
+      "capability": "data-table",
+      "providers": ["pinwright"],
+      "reason": "建行/改行/列表/资产保存通过"
+    },
+    {
+      "engine": "5.4",
+      "capability": "level",
+      "providers": ["pinwright"],
+      "reason": "save_as、spawn、level.save、重启后 actor 查回通过"
+    },
+    {
+      "engine": "5.4",
+      "capability": "pie",
+      "providers": ["pinwright"],
+      "reason": "PIE 启动/停止与 BeginPlay 蓝图事件真实执行通过"
+    },
+    {
+      "engine": "5.8",
+      "capability": "animgraph",
+      "providers": ["monolith", "epic-mcp", "generalblueprint"],
+      "reason": "Monolith 唯一通过节点级写入；Epic 仅创建 AnimBP；GeneralBlueprint 导出可审计"
+    },
+    {
+      "engine": "5.8",
+      "capability": "blueprint",
+      "providers": ["nwiro", "epic-mcp"],
+      "reason": "Nwiro K2 蓝图通过；Epic 为原生基线"
+    },
+    {
+      "engine": "5.8",
+      "capability": "editor",
+      "providers": ["epic-mcp", "nwiro", "monolith"],
+      "reason": "官方端点为基础编辑器能力，Nwiro/Monolith 补充"
+    },
+    {
+      "engine": "5.8",
+      "capability": "umg",
+      "providers": ["umgmcp", "monolith"],
+      "reason": "UmgMcp 专用 UMG 读写通过；Monolith 未测 UMG"
+    },
+    {
+      "engine": "5.8",
+      "capability": "animation-assets",
+      "providers": ["monolith", "nwiro"],
+      "reason": "Monolith 动画节点与资产采样通过；Nwiro Montage/资产通过"
+    },
+    {
+      "engine": "5.8",
+      "capability": "control-rig",
+      "providers": ["nwiro"],
+      "reason": "仅 IK Rig 管理层验证；图编辑未验证"
+    },
+    {
+      "engine": "5.8",
+      "capability": "pie",
+      "providers": ["nwiro", "monolith"],
+      "reason": "两者均通过 PIE 控制；Monolith 另有骨骼/状态采样"
+    },
+    {
+      "engine": "5.8",
+      "capability": "runtime-pose",
+      "providers": ["monolith"],
+      "reason": "PIE 骨骼与状态采样通过"
+    }
+  ]
+}
