@@ -8,6 +8,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import stat
 import subprocess
 import sys
 
@@ -65,22 +66,20 @@ def version_fingerprint(path):
             if capabilities.is_file() else None}
 
 
-def is_junction(path, realpath=None):
-    realpath = realpath or os.path.realpath
+def is_junction(path):
     path = Path(path)
     if not path.exists():
         return False
-    return os.path.normcase(realpath(str(path))) != os.path.normcase(os.path.abspath(str(path)))
+    return path.is_symlink() or getattr(path.lstat(), "st_reparse_tag", 0) == stat.IO_REPARSE_TAG_MOUNT_POINT
 
 
-def classify(path, main_repo, realpath=None):
-    realpath = realpath or os.path.realpath
+def classify(path, main_repo):
     path = Path(path)
     if not path.exists():
         return {"kind": "missing"}
-    if is_junction(path, realpath):
-        target = realpath(str(path))
-        main = os.path.normcase(os.path.abspath(str(Path(main_repo))))
+    if is_junction(path):
+        target = os.path.realpath(str(path))
+        main = os.path.normcase(os.path.realpath(str(Path(main_repo))))
         return {"kind": "junction", "target": target,
                 "points_to_main": os.path.normcase(target) == main}
     if (path / ".git").exists():

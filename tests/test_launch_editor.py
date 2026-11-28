@@ -14,7 +14,7 @@ class LaunchTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
-        self.root = Path(self.tmp.name)
+        self.root = Path(self.tmp.name).resolve()
         self.project = self.root / "Game" / "Game.uproject"
         self.write(self.project, '{"EngineAssociation":"5.4","Plugins":[],}')
         self.engine = self.root / "UE_5.4"

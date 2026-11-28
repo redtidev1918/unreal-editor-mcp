@@ -100,11 +100,18 @@ class SyncTest(unittest.TestCase):
         junction = self.root / "junction"
         junction.mkdir()
         self.assertEqual(s.classify(junction, main)["kind"], "copy")
-        with patch.object(s.os.path, "realpath", return_value=str(main)):
+        with (
+            patch.object(s, "is_junction", return_value=True),
+            patch.object(s.os.path, "realpath", return_value=str(main)),
+        ):
             info = s.classify(junction, main)
         self.assertEqual(info["kind"], "junction")
         self.assertTrue(info["points_to_main"])
-        with patch.object(s.os.path, "realpath", return_value=str(self.root / "other")):
+        with (
+            patch.object(s, "is_junction", return_value=True),
+            patch.object(s.os.path, "realpath",
+                         side_effect=lambda path: str(self.root / "other") if Path(path) == junction else path),
+        ):
             info = s.classify(junction, main)
         self.assertFalse(info["points_to_main"])
         self.assertEqual(s.classify(self.repo, main)["kind"], "clone")

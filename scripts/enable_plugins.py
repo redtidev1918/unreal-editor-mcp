@@ -193,6 +193,7 @@ def apply_plan(project, raw, data, report, expected):
 
 
 def restore(project, manifest_path):
+    project = Path(project).resolve(strict=True)
     manifest = read_json(manifest_path)
     if Path(manifest["project"]).resolve() != project:
         raise RuntimeError("Backup belongs to another project")

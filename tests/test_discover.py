@@ -30,6 +30,13 @@ class DiscoveryTest(unittest.TestCase):
                      "listeners": [{"OwningProcess": 42, "LocalPort": 5353,
                                     "LocalAddress": "127.0.0.1"}]}
 
+    def test_absolute_alias_can_identify_same_project(self):
+        alias = self.project.parent / "GAME~1.uproject"
+        with patch.object(Path, "samefile", autospec=True, return_value=True) as samefile:
+            self.assertTrue(d.project_matches(f'UnrealEditor.exe -project="{alias}"', self.project))
+            samefile.assert_called_once_with(alias, self.project)
+            self.assertFalse(d.project_matches('UnrealEditor.exe Game.uproject', self.project))
+
     @staticmethod
     def write(path, text):
         path.parent.mkdir(parents=True, exist_ok=True)

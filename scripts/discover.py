@@ -56,8 +56,19 @@ def is_provider_name(value):
 
 
 def project_matches(command, project):
-    return bool(re.search(r'(?:^|[\s"=])' + re.escape(key(project)) +
-                          r'(?:$|[\s"])', key(command or "")))
+    command = command or ""
+    if re.search(r'(?:^|[\s"=])' + re.escape(key(project)) + r'(?:$|[\s"])', key(command)):
+        return True
+    # Windows may report an existing project under its DOS 8.3 alias.
+    for quoted, bare in re.findall(r'(?:^|[\s=])(?:"([^"]+\.uproject)"|([^\s"]+\.uproject))(?=$|\s)', command, re.I):
+        candidate = Path(quoted or bare)
+        if candidate.is_absolute():
+            try:
+                if candidate.samefile(project):
+                    return True
+            except OSError:
+                continue
+    return False
 
 
 def snapshot():
