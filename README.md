@@ -17,3 +17,12 @@ Start with the read-only check. Use an explicit provider if the discovered servi
 For direct diagnosis of a known provider, run `python scripts/probe.py --help`. For an authenticated provider, use its supported token-file source and keep that file local. The published source includes connection scripts only. No Unreal Engine, provider plugin, commercial asset, token or workstation evidence is bundled.
 
 [中文说明](README.zh-CN.md) · [Third-party notices](THIRD_PARTY.md)
+
+## Public Preview support matrix
+
+| Environment | Verified scope |
+| --- | --- |
+| One Windows x64 workstation, UE 5.8.4, Python 3.14.7 | Read-only loopback tool discovery against an installed provider |
+| Hosted Windows CI, Python 3.11, without Unreal Engine | Python checks and Source ZIP checks |
+
+Provider-specific write operations, other engine versions, and independent UE workstations have not been validated.

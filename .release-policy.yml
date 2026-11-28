@@ -31,5 +31,11 @@
     "pruneStable": false
   },
   "checksums": true,
-  "sbom": false
+  "sbom": false,
+  "release": {
+    "prerelease": true,
+    "notes": {
+      "language": "en"
+    }
+  }
 }
