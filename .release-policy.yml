@@ -45,7 +45,8 @@
         "required": true,
         "inputs": {
           "tag": "{{tag}}"
-        }
+        },
+        "ref": "default"
       }
     ]
   }

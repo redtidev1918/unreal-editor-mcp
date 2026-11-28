@@ -7,6 +7,8 @@ on:
       - 'README*.md'
       - 'docs/**'
       - '.docsite.json'
+      - '.release-policy.yml'
+      - '.github/workflows/release.yml'
       - 'package.json'
       - 'package-lock.json'
       - '.github/scripts/**'
