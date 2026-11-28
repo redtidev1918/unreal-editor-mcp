@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import time
@@ -167,6 +168,29 @@ def log_tail(log_path, lines=12):
     return text.splitlines()[-lines:]
 
 
+def startup_diagnostics(editor_log, started_at, engine):
+    startup = {"editor_log": str(editor_log)}
+    try:
+        if editor_log.stat().st_mtime < started_at:
+            return startup
+    except OSError:
+        return startup
+    tail = log_tail(editor_log, 120)
+    for line in reversed(tail):
+        match = re.search(r"LogTurnkeySupport: Completed SDK detection: ExitCode = (-?\d+)", line)
+        if match:
+            code = int(match[1])
+            startup["turnkey_sdk_exit_code"] = code
+            if code:
+                startup["hint"] = "Inspect the Unreal AutomationTool log and shared Build.bat lock access before retrying."
+            break
+    if engine == "5.4" and any("no writable nodes available" in line for line in tail):
+        startup["cache_hint"] = (
+            "Check that a local data cache is writable, then retry with "
+            "--extra-arg=-ddc=InstalledNoZenLocalFallback.")
+    return startup
+
+
 def prepare(project, engine=None, extra=(), dry_run=False, timeout=DEFAULT_TIMEOUT,
             discover_fn=None, popen=None, sleeper=time.sleep, require_http=True):
     """Return {action: reused|launched|planned, ...} for the target project."""
@@ -218,14 +242,7 @@ def prepare(project, engine=None, extra=(), dry_run=False, timeout=DEFAULT_TIMEO
         exc.details["launch_log"] = str(launch_log)
         exc.details["log_tail"] = log_tail(launch_log)
         editor_log = project.parent / "Saved/Logs" / (project.stem + ".log")
-        exc.details["editor_log"] = str(editor_log)
-        if engine_minor(version) == "5.4" and editor_log.is_file() and (
-                editor_log.stat().st_mtime >= started_at):
-            tail = log_tail(editor_log, 120)
-            if any("no writable nodes available" in line for line in tail):
-                exc.details["cache_hint"] = (
-                    "Check that a local data cache is writable, then retry with "
-                    "--extra-arg=-ddc=InstalledNoZenLocalFallback.")
+        exc.details.update(startup_diagnostics(editor_log, started_at, engine_minor(version)))
         raise
     return {**report, **ready}
 
