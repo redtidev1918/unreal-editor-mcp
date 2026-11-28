@@ -4,7 +4,7 @@
 
 **公开预览版 · Windows x64 · Python 3.11+ · MIT**
 
-[文档](https://redtidev1918.github.io/unreal-editor-mcp/) · [安装与首次预检](https://redtidev1918.github.io/unreal-editor-mcp/QUICKSTART.html) · [GitHub Releases](https://github.com/redtidev1918/unreal-editor-mcp/releases) · [English](README.en.md)
+[文档](https://redtidev1918.github.io/unreal-editor-mcp/) · [安装与首次预检](https://redtidev1918.github.io/unreal-editor-mcp/QUICKSTART.html) · [GitHub Releases](https://github.com/redtidev1918/unreal-editor-mcp/releases) · [English](https://github.com/redtidev1918/unreal-editor-mcp/blob/main/README.en.md)
 
 ## 首次连接
 
@@ -22,4 +22,4 @@ $py = '.\.venv\Scripts\python.exe'
 
 公开预览版的只读发现实测覆盖一台 Windows x64 工作站上的 UE 5.8.4。独立 UE 工作站和提供方写入仍待验收。插件和引擎需另行安装。
 
-[Agent 指南](https://redtidev1918.github.io/unreal-editor-mcp/Agent/GETTING_STARTED.html) · [MIT](LICENSE) · [第三方声明](THIRD_PARTY.md)
+[Agent 指南](https://redtidev1918.github.io/unreal-editor-mcp/Agent/GETTING_STARTED.html) · [MIT](https://github.com/redtidev1918/unreal-editor-mcp/blob/main/LICENSE) · [第三方声明](https://github.com/redtidev1918/unreal-editor-mcp/blob/main/THIRD_PARTY.md)
