@@ -1,0 +1,35 @@
+{
+  "kind": "none",
+  "versioning": {
+    "mode": "release-please"
+  },
+  "build": {
+    "test": "python -m compileall -q scripts",
+    "matrix": [
+      {
+        "runner": "windows-latest",
+        "command": "python scripts/build-release",
+        "version_check": "python scripts/build-release --check dist/release"
+      }
+    ]
+  },
+  "assets": {
+    "required": [
+      "unreal-editor-mcp-*.zip"
+    ],
+    "optional": []
+  },
+  "registries": {
+    "github": {
+      "required": true
+    }
+  },
+  "retention": {
+    "stable": 3,
+    "prerelease": 2,
+    "failed_draft": 2,
+    "pruneStable": false
+  },
+  "checksums": true,
+  "sbom": false
+}

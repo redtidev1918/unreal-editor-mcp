@@ -1,0 +1,57 @@
+#!/usr/bin/env python3
+"""Build the source-only GitHub asset consumed by ReleaseGraph."""
+
+import argparse
+import os
+from pathlib import Path
+import re
+import subprocess
+import zipfile
+
+ROOT = Path(__file__).resolve().parents[1]
+NAMES = {"LICENSE", "README.md", "README.zh-CN.md", "THIRD_PARTY.md", "requirements.txt",
+         "SKILL.md", "capabilities.json"}
+PRIVATE = re.compile(rb"(?i)-----BEGIN (?:[A-Z]+ )*PRIVATE KEY-----|gh[pousr]_[A-Za-z0-9]{24,}|unrealprojects|uegovernance")
+
+
+def source_files():
+    tracked = subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT).decode("utf-8").split("\0")
+    return sorted(name for name in tracked if name in NAMES or re.fullmatch(r"scripts/[a-z_]+\.py", name))
+
+
+def verify(folder, name, version):
+    archives = list(folder.glob("unreal-editor-mcp-*.zip"))
+    if [p.name for p in archives] != [name]:
+        raise ValueError("Expected exactly one matching source archive")
+    with zipfile.ZipFile(archives[0]) as archive:
+        expected = source_files() + ["VERSION"]
+        if sorted(archive.namelist()) != sorted(expected):
+            raise ValueError("Unexpected source archive contents")
+        if archive.read("VERSION").decode().strip() != version or archive.testzip() is not None:
+            raise ValueError("Version or archive integrity mismatch")
+        for path in expected:
+            if PRIVATE.search(archive.read(path)):
+                raise ValueError(f"Private material in {path}")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", type=Path)
+    args = parser.parse_args()
+    version = os.environ["RELEASE_VERSION"]
+    if not re.fullmatch(r"\d+\.\d+\.\d+(?:-[a-zA-Z0-9]+(?:[.-][a-zA-Z0-9]+)*)?", version):
+        raise ValueError("Expected a release version")
+    name = f"unreal-editor-mcp-{version}.zip"
+    if args.check:
+        verify(args.check, name, version)
+    else:
+        folder = ROOT / "dist/release"
+        folder.mkdir(parents=True, exist_ok=True)
+        with zipfile.ZipFile(folder / name, "x", zipfile.ZIP_DEFLATED) as archive:
+            for path in source_files():
+                source = ROOT / path
+                if not source.is_file() or source.is_symlink():
+                    raise ValueError(f"Unexpected source path {path}")
+                archive.writestr(zipfile.ZipInfo(path), source.read_bytes(), compress_type=zipfile.ZIP_DEFLATED)
+            archive.writestr(zipfile.ZipInfo("VERSION"), version + "\n", compress_type=zipfile.ZIP_DEFLATED)
+        verify(folder, name, version)

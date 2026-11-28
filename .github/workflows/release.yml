@@ -1,0 +1,36 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      version: {description: "Existing version, or explicit dry-run version", type: string}
+      dry_run: {description: "Validate without remote writes", type: boolean, default: true}
+      force: {description: "Rebuild an already healthy version", type: boolean, default: false}
+      repair: {description: "Recover an incomplete release at the same version", type: boolean, default: false}
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  packages: write
+  actions: write
+  id-token: write
+
+concurrency:
+  group: release-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: >-
+      (inputs.dry_run == true ||
+       (github.repository_visibility == 'public' && github.ref == 'refs/heads/main' && vars.RELEASEGRAPH_PUBLISH_ENABLED == 'true'))
+    uses: redtidev1918/releasegraph/.github/workflows/reusable-release.yml@5936e83b80044e4ce8d644b68b0388e201a99e39
+    with:
+      version: ${{ inputs.version || '' }}
+      dry_run: ${{ inputs.dry_run || false }}
+      force: ${{ inputs.force || false }}
+      repair: ${{ inputs.repair || false }}
+    secrets: inherit
