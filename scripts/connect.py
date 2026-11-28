@@ -183,10 +183,14 @@ def connect(args, model=None, deps=None):
         stage("plugin", ok=True, action="planned-enable", plugins=[p["plugin"] for p in disabled])
     elif disabled:
         command = [sys.executable, str(Path(__file__).resolve().parent / "enable_plugins.py"),
-                   "--project", str(project), "--engine", str(engine), "--apply"]
+                   "--project", str(project), "--engine", str(engine)]
         for plugin in disabled:
             command += ["--plugin", plugin["plugin"]]
-        result = subprocess.run(command, capture_output=True, encoding="utf-8", timeout=180)
+        result = subprocess.run(command, capture_output=True, encoding="utf-8", timeout=90)
+        if result.returncode == 0:
+            plan = json.loads(result.stdout)
+            result = subprocess.run([*command, "--apply", "--expect-sha", plan["before_sha256"]],
+                                    capture_output=True, encoding="utf-8", timeout=180)
         if result.returncode != 0:
             raise ConnectError("plugin", "Automatic plugin enable failed",
                                output=(result.stdout or result.stderr or "").strip()[-800:])

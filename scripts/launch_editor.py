@@ -168,7 +168,7 @@ def log_tail(log_path, lines=12):
 
 
 def prepare(project, engine=None, extra=(), dry_run=False, timeout=DEFAULT_TIMEOUT,
-            discover_fn=None, popen=None, sleeper=time.sleep):
+            discover_fn=None, popen=None, sleeper=time.sleep, require_http=True):
     """Return {action: reused|launched|planned, ...} for the target project."""
     project = Path(project).resolve(strict=True)
     if project.suffix.lower() != ".uproject":
@@ -185,12 +185,16 @@ def prepare(project, engine=None, extra=(), dry_run=False, timeout=DEFAULT_TIMEO
         raise LaunchError("reuse", "Multiple editors have this project open", editors=editors)
     if editors:
         report.update(action="reused", pid=editors[0]["pid"])
-        if dry_run:
+        if dry_run or not require_http:
             return report
         return {**report, **wait_ready(project, engine, editors[0]["pid"], timeout,
                                        discover_fn=discover_fn, sleeper=sleeper)}
     if dry_run:
         return {**report, "action": "planned"}
+    inventory = discover.discover(project, engine)
+    occupied = [c["url"] for c in inventory["http_candidates"] if c.get("listener_pids")]
+    if occupied or inventory["editor_pids"]:
+        raise LaunchError("reuse", "Project discovery sees an active listener or editor but its process identity is ambiguous. Retry from the desktop session.", candidates=occupied)
     log_dir = project.parent / "Saved/MCPLaunch"
     log_dir.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
@@ -205,6 +209,8 @@ def prepare(project, engine=None, extra=(), dry_run=False, timeout=DEFAULT_TIMEO
     finally:
         stream.close()
     report.update(action="launched", pid=proc.pid, launch_log=str(launch_log))
+    if not require_http:
+        return report
     try:
         ready = wait_ready(project, engine, proc.pid, timeout, discover_fn=discover_fn,
                            sleeper=sleeper, alive=lambda pid: proc.poll() is None)
