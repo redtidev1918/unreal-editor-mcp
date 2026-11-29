@@ -55,13 +55,18 @@ def is_provider_name(value):
     return any(p.lower() in name for p in PROVIDERS)
 
 
+def project_paths(command):
+    return [Path(quoted or bare) for quoted, bare in re.findall(
+        r'(?:^|[\s=])(?:"([^"]+\.uproject)"|([^\s"]+\.uproject))(?=$|\s)',
+        command or "", re.I)]
+
+
 def project_matches(command, project):
     command = command or ""
     if re.search(r'(?:^|[\s"=])' + re.escape(key(project)) + r'(?:$|[\s"])', key(command)):
         return True
     # Windows may report an existing project under its DOS 8.3 alias.
-    for quoted, bare in re.findall(r'(?:^|[\s=])(?:"([^"]+\.uproject)"|([^\s"]+\.uproject))(?=$|\s)', command, re.I):
-        candidate = Path(quoted or bare)
+    for candidate in project_paths(command):
         if candidate.is_absolute():
             try:
                 if candidate.samefile(project):
@@ -77,7 +82,7 @@ def snapshot():
     ps = r"""
 [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
 $ErrorActionPreference = 'Stop'
-$p = @(Get-CimInstance Win32_Process | Where-Object {
+$p = @(Get-CimInstance Win32_Process -Filter "Name LIKE 'UnrealEditor%.exe' OR Name LIKE 'UE4Editor%.exe'" | Where-Object {
     $_.Name -match '^(UnrealEditor|UE4Editor)(-[A-Za-z0-9_-]+)?\.exe$'
 } | Select-Object ProcessId,ExecutablePath,CommandLine)
 $l = @(Get-NetTCPConnection -State Listen | Select-Object LocalAddress,LocalPort,OwningProcess)

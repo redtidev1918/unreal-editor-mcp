@@ -124,6 +124,21 @@ def running_editors(project, snap=None):
             for p in snap["processes"] if discover.project_matches(p.get("CommandLine"), project)]
 
 
+def ambiguous_listeners(project, snap, candidates, provider_hints=()):
+    other_editors = set()
+    for process in snap["processes"]:
+        command = process.get("CommandLine")
+        paths = discover.project_paths(command)
+        if (len(paths) == 1 and paths[0].is_absolute() and paths[0].is_file()
+                and not discover.project_matches(command, project)):
+            other_editors.add(int(process["ProcessId"]))
+    # The target's old log can mention a local port now owned by another project.
+    return [row["url"] for row in candidates
+            if set(row.get("listener_pids", [])) - other_editors
+            and (not provider_hints or not row.get("provider_hint")
+                 or any(hint in row["provider_hint"].casefold() for hint in provider_hints))]
+
+
 def launch_command(engine, project, extra=()):
     exe = Path(engine) / "Engine/Binaries/Win64/UnrealEditor.exe"
     return [str(exe), str(project), "-log", *extra]
@@ -192,7 +207,7 @@ def startup_diagnostics(editor_log, started_at, engine):
 
 
 def prepare(project, engine=None, extra=(), dry_run=False, timeout=DEFAULT_TIMEOUT,
-            discover_fn=None, popen=None, sleeper=time.sleep, require_http=True):
+            discover_fn=None, popen=None, sleeper=time.sleep, require_http=True, provider_hints=()):
     """Return {action: reused|launched|planned, ...} for the target project."""
     project = Path(project).resolve(strict=True)
     if project.suffix.lower() != ".uproject":
@@ -216,7 +231,7 @@ def prepare(project, engine=None, extra=(), dry_run=False, timeout=DEFAULT_TIMEO
     if dry_run:
         return {**report, "action": "planned"}
     inventory = discover.discover(project, engine)
-    occupied = [c["url"] for c in inventory["http_candidates"] if c.get("listener_pids")]
+    occupied = ambiguous_listeners(project, snap, inventory["http_candidates"], provider_hints)
     if occupied or inventory["editor_pids"]:
         raise LaunchError("reuse", "Project discovery sees an active listener or editor but its process identity is ambiguous. Retry from the desktop session.", candidates=occupied)
     log_dir = project.parent / "Saved/MCPLaunch"
